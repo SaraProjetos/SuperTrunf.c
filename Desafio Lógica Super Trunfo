@@ -1,0 +1,145 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+// Definição das estruturas
+typedef struct {
+    char nome[50];
+    float populacao; // Em milhões
+    float area;      // Em milhares de km²
+    float pib;       // Em bilhões
+} Estado;
+
+typedef struct {
+    int id;
+    Estado estado;
+} Carta;
+
+// Funções
+void criarBaralho(Carta baralho[], int tamanho);
+void embaralharBaralho(Carta baralho[], int tamanho);
+void distribuirCartas(Carta baralho[], int tamanho, Carta jogador1[], Carta jogador2[], int tamanho_mao);
+int jogarRodada(Carta jogador1, Carta jogador2, int atributo);
+void imprimirCarta(Carta carta);
+
+int main() {
+    // Definição do tamanho do baralho e mãos
+    // Ajustado para 6 para distribuição igualitária (3 cartas para cada)
+    int tamanho_baralho = 6;
+    int tamanho_mao = tamanho_baralho / 2;
+
+    // Criação dos baralhos e mãos
+    Carta baralho[tamanho_baralho];
+    Carta jogador1[tamanho_mao]; // Array para a mão do Jogador 1
+    Carta jogador2[tamanho_mao]; // Array para a mão do Jogador 2
+
+    // Inicialização do baralho
+    criarBaralho(baralho, tamanho_baralho);
+
+    // Embaralhamento do baralho
+    embaralharBaralho(baralho, tamanho_baralho);
+
+    // Distribuição das cartas
+    distribuirCartas(baralho, tamanho_baralho, jogador1, jogador2, tamanho_mao);
+
+    // --- Exemplo de jogo (primeira rodada) ---
+    printf("--- Super Trunfo de Estados Brasileiros ---\n");
+    printf("\nRodada 1:\n");
+
+    printf("\nCarta do Jogador 1 (primeira carta da mão):\n");
+    imprimirCarta(jogador1[0]);
+
+    printf("\nCarta do Jogador 2 (primeira carta da mão):\n");
+    imprimirCarta(jogador2[0]);
+
+    // Escolha do atributo para a rodada (1: População, 2: Área, 3: PIB)
+    int atributo_escolhido = 1; // Exemplo: escolhe População
+    printf("\nAtributo escolhido (1: População, 2: Área, 3: PIB): %d\n", atributo_escolhido);
+
+    int vencedor = jogarRodada(jogador1[0], jogador2[0], atributo_escolhido);
+
+    if (vencedor == 1) {
+        printf("\nJogador 1 venceu a rodada! População: %.2f > %.2f\n", jogador1[0].estado.populacao, jogador2[0].estado.populacao);
+    } else if (vencedor == 2) {
+        printf("\nJogador 2 venceu a rodada! População: %.2f > %.2f\n", jogador2[0].estado.populacao, jogador1[0].estado.populacao);
+    } else {
+        printf("\nEmpate! População: %.2f = %.2f\n", jogador1[0].estado.populacao, jogador2[0].estado.populacao);
+    }
+
+    return 0;
+}
+
+// Implementação das funções
+void criarBaralho(Carta baralho[], int tamanho) {
+    // Inicialização dos estados e cartas (Aumentado para 6)
+    Estado estados[] = {
+        {"Sao Paulo", 46.65, 248.2, 783.5},
+        {"Minas Gerais", 21.41, 586.5, 651.7},
+        {"Rio de Janeiro", 17.46, 43.7, 748.8},
+        {"Bahia", 14.99, 564.7, 291.9},
+        {"Rio Grande do Sul", 11.43, 281.7, 479.9},
+        {"Parana", 11.52, 199.3, 498.8} // Novo estado
+    };
+
+    int num_estados = sizeof(estados) / sizeof(estados[0]);
+    int limite = (tamanho < num_estados) ? tamanho : num_estados;
+
+    for (int i = 0; i < limite; i++) {
+        baralho[i].id = i + 1;
+        strcpy(baralho[i].estado.nome, estados[i].nome);
+        baralho[i].estado.populacao = estados[i].populacao;
+        baralho[i].estado.area = estados[i].area;
+        baralho[i].estado.pib = estados[i].pib;
+    }
+}
+
+void embaralharBaralho(Carta baralho[], int tamanho) {
+    srand(time(NULL));
+    for (int i = tamanho - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        Carta temp = baralho[i];
+        baralho[i] = baralho[j];
+        baralho[j] = temp;
+    }
+}
+
+void distribuirCartas(Carta baralho[], int tamanho, Carta jogador1[], Carta jogador2[], int tamanho_mao) {
+    // A distribuição é feita de forma que o Jogador 1 pegue as primeiras 'tamanho_mao' cartas
+    // e o Jogador 2 pegue as 'tamanho_mao' cartas seguintes.
+    for (int i = 0; i < tamanho_mao; i++) {
+        jogador1[i] = baralho[i];
+        // CORREÇÃO: o jogador 2 deve pegar as cartas a partir do índice 'tamanho_mao'
+        jogador2[i] = baralho[i + tamanho_mao];
+    }
+}
+
+int jogarRodada(Carta jogador1, Carta jogador2, int atributo) {
+    // Comparar os atributos: o maior valor vence.
+    switch (atributo) {
+        case 1: // População
+            if (jogador1.estado.populacao > jogador2.estado.populacao) return 1;
+            else if (jogador2.estado.populacao > jogador1.estado.populacao) return 2;
+            else return 0; // Empate
+        case 2: // Área
+            if (jogador1.estado.area > jogador2.estado.area) return 1;
+            else if (jogador2.estado.area > jogador1.estado.area) return 2;
+            else return 0; // Empate
+        case 3: // PIB
+            if (jogador1.estado.pib > jogador2.estado.pib) return 1;
+            else if (jogador2.estado.pib > jogador1.estado.pib) return 2;
+            else return 0; // Empate
+        default:
+            printf("Erro: Atributo inválido!\n");
+            return -1; // Erro (pode ser usado um valor diferente para indicar erro)
+    }
+}
+
+void imprimirCarta(Carta carta) {
+    printf("  ID: %d\n", carta.id);
+    printf("  Estado: %s\n", carta.estado.nome);
+    // Adicionadas as unidades de medida para clareza
+    printf("  1. População: %.2f milhões\n", carta.estado.populacao);
+    printf("  2. Área: %.2f mil km²\n", carta.estado.area);
+    printf("  3. PIB: %.2f bilhões\n", carta.estado.pib);
+}
